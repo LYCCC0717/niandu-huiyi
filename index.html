@@ -189,7 +189,7 @@
   }
   .big-title {
     font-family: var(--font-serif);
-    font-size: clamp(30px, 8.2vw, 46px); font-weight: 700; line-height: 1.18;
+    font-size: clamp(26px, 6.8vw, 42px); font-weight: 700; line-height: 1.22;
     letter-spacing: 0.01em;
   }
   .mid-title {
@@ -301,9 +301,11 @@
     position: relative; z-index: 2;
     flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain;
-    padding: 24px 30px 28px;
+    padding: 24px 30px 32px;
     user-select: text;
     scrollbar-width: thin; scrollbar-color: rgba(178,141,88,0.4) transparent;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 16px, #000 calc(100% - 28px), transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 16px, #000 calc(100% - 28px), transparent 100%);
   }
   .letter-scroll::-webkit-scrollbar { width: 4px; }
   .letter-scroll::-webkit-scrollbar-thumb { background: rgba(178,141,88,0.38); border-radius: 99px; }
@@ -827,7 +829,7 @@ function showToast(msg) {
     avatarImg(DATA.avatar_me, 'av', DATA.me_name) +
     avatarImg(DATA.avatar_her, 'av av-her', DATA.her_name) +
     `<span class="heart-pill">${DATA.me_name} × ${DATA.her_name}</span>`;
-  $('coverNames').textContent = ` ${DATA.me_name} 与 ${DATA.her_name} `;
+  $('coverNames').innerHTML = ` <span style="white-space:nowrap;">${escapeHtml(DATA.me_name)}</span> 与 <span style="white-space:nowrap;">${escapeHtml(DATA.her_name)}</span> `;
   $('coverSub').textContent = `从 ${DATA.first_date} 到 ${DATA.last_date}，我们把 ${fmt(DATA.total_msgs)} 次分享与回应，写成了属于两个人的独家记忆。`;
 
   // Slide 2: First encounter
