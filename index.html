@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>顾言不是很闲 × 潇潇 · 2026 专属年度纪念报告</title>
+<style>
+  :root {
+    --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #07070c; color: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  /* Film grain texture overlay */
+  .grain {
+    pointer-events: none; position: fixed; inset: 0; z-index: 90; opacity: 0.045;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* Top story progress bar (Spotify / IG Stories style) */
+  .progress-wrap {
+    position: fixed; top: calc(14px + var(--safe-top)); left: 50%; transform: translateX(-50%);
+    width: min(520px, calc(100% - 28px)); z-index: 100;
+    display: flex; gap: 5px; align-items: center;
+  }
+  .prog-seg {
+    flex: 1; height: 3px; border-radius: 99px; background: rgba(255,255,255,0.22);
+    overflow: hidden; cursor: pointer; transition: height 0.2s;
+  }
+  .prog-seg:hover { height: 5px; }
+  .prog-fill {
+    height: 100%; width: 0%; background: #fff; border-radius: 99px;
+    transition: width 0.55s var(--ease-expo);
+  }
+  .prog-seg.done .prog-fill, .prog-seg.active .prog-fill { width: 100%; }
+  .prog-seg.active .prog-fill { box-shadow: 0 0 10px rgba(255,255,255,0.85); }
+
+  /* Floating Top HUD: Chapter badge + Rotating Vinyl BGM Toggle */
+  .hud-top {
+    position: fixed; top: calc(28px + var(--safe-top)); left: 50%; transform: translateX(-50%);
+    width: min(520px, calc(100% - 28px)); z-index: 100;
+    display: flex; justify-content: space-between; align-items: center;
+    pointer-events: none;
+  }
+  .hud-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 5px 12px; border-radius: 999px;
+    background: rgba(0,0,0,0.28); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.14);
+    font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+    color: rgba(255,255,255,0.88);
+  }
+  .hud-dot { width: 6px; height: 6px; border-radius: 50%; background: #ff4d6d; box-shadow: 0 0 8px #ff4d6d; }
+  .music-btn {
+    pointer-events: auto; width: 38px; height: 38px; border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.24);
+    background: rgba(0,0,0,0.36); backdrop-filter: blur(12px);
+    color: #fff; cursor: pointer; display: grid; place-items: center;
+    transition: transform 0.25s var(--ease-spring), border-color 0.25s;
+  }
+  .music-btn:hover { transform: scale(1.08); border-color: rgba(255,255,255,0.6); }
+  .vinyl {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: conic-gradient(from 0deg, #1a1a22, #3a3a4a, #111, #4a4a5e, #1a1a22);
+    display: grid; place-items: center; position: relative;
+  }
+  .vinyl::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #ff4d6d; border: 1.5px solid #fff; }
+  .music-btn.playing .vinyl { animation: spin 4s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Full-screen snap deck */
+  .deck {
+    width: 100%; height: 100dvh; overflow-y: auto; overflow-x: hidden;
+    scroll-snap-type: y mandatory; scroll-behavior: smooth;
+    scrollbar-width: none;
+  }
+  .deck::-webkit-scrollbar { display: none; }
+
+  .slide {
+    position: relative; width: 100%; height: 100dvh; min-height: 100dvh;
+    scroll-snap-align: start; scroll-snap-stop: always;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; padding: calc(68px + var(--safe-top)) 22px calc(36px + var(--safe-bottom));
+  }
+
+  /* Ambient glowing kinetic blobs per slide */
+  .blob {
+    position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.65;
+    pointer-events: none; will-change: transform;
+    animation: floatBlob 11s ease-in-out infinite alternate;
+  }
+  .blob.b2 { animation-duration: 14s; animation-direction: alternate-reverse; }
+  @keyframes floatBlob {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(32px, -28px) scale(1.14); }
+  }
+
+  /* Editorial Stage Container */
+  .stage {
+    position: relative; z-index: 5;
+    width: min(500px, 100%);
+    max-height: calc(100dvh - 104px - var(--safe-top) - var(--safe-bottom));
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  @media (max-height: 740px) {
+    .slide { padding: calc(56px + var(--safe-top)) 16px calc(26px + var(--safe-bottom)); }
+    .hud-top { top: calc(22px + var(--safe-top)); }
+    .eyebrow { margin-bottom: 6px; font-size: 11px; }
+    .hero-num { font-size: clamp(44px, 13vw, 68px); }
+    .big-title { font-size: clamp(26px, 7.5vw, 38px); }
+    .lead { font-size: 13.5px; line-height: 1.55; margin-top: 8px; }
+    .glass { padding: 13px 14px; border-radius: 18px; }
+    .stat-grid { gap: 8px; margin-top: 12px; }
+    .stat-box { padding: 10px 12px; border-radius: 14px; }
+    .stat-box .v { font-size: 20px; }
+    .sweet-list { gap: 7px; margin-top: 10px; }
+    .sweet-row { padding: 8px 12px; }
+    .sweet-word { font-size: 15px; min-width: 74px; }
+    .sweet-cnt { font-size: 16px; }
+    .word-cloud { min-height: 150px; gap: 6px 8px; margin-top: 10px; }
+    .w-chip.top { font-size: 16px; padding: 6px 12px; }
+    .w-chip.hi { font-size: 14px; padding: 5px 10px; }
+    .w-chip.md { font-size: 12.5px; padding: 4px 10px; }
+    .hour-chart { height: 96px; margin-top: 12px; }
+    .year-bars { height: 112px; }
+    .ticket { padding: 16px; border-radius: 22px; }
+    .ticket-stats { margin: 12px 0; padding: 10px 0; }
+    .swipe-cue { bottom: calc(10px + var(--safe-bottom)); font-size: 10px; }
+  }
+
+  /* Mobile-friendly Poster Preview Modal (works in WeChat & iOS Safari via long-press save!) */
+  .poster-modal {
+    position: fixed; inset: 0; z-index: 300;
+    background: rgba(5,5,12,0.88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    padding: calc(20px + var(--safe-top)) 18px calc(20px + var(--safe-bottom));
+    gap: 14px;
+  }
+  .poster-modal.open { display: flex; }
+  .poster-modal img {
+    max-height: calc(100dvh - 150px); max-width: min(380px, 88vw);
+    border-radius: 18px; box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+    border: 1px solid rgba(255,255,255,0.2);
+    user-select: auto; -webkit-touch-callout: default;
+  }
+  .poster-hint {
+    font-size: 13px; font-weight: 700; color: #fde047; text-align: center;
+    background: rgba(255,255,255,0.1); padding: 7px 14px; border-radius: 999px;
+  }
+
+  /* Kinetic entrance animations */
+  .anim {
+    opacity: 0; transform: translateY(34px) scale(0.98); filter: blur(6px);
+    transition: opacity 0.85s var(--ease-expo), transform 0.85s var(--ease-expo), filter 0.85s var(--ease-expo);
+  }
+  .slide.in-view .anim { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+  .slide.in-view .d1 { transition-delay: 0.08s; }
+  .slide.in-view .d2 { transition-delay: 0.20s; }
+  .slide.in-view .d3 { transition-delay: 0.34s; }
+  .slide.in-view .d4 { transition-delay: 0.48s; }
+  .slide.in-view .d5 { transition-delay: 0.62s; }
+  .slide.in-view .d6 { transition-delay: 0.76s; }
+
+  /* Bold Spotify / NetEase Typography */
+  .eyebrow {
+    font-size: 12px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase;
+    opacity: 0.75; margin-bottom: 12px; display: inline-flex; align-items: center; gap: 8px;
+  }
+  .hero-num {
+    font-size: clamp(54px, 15vw, 92px); font-weight: 900; line-height: 0.96;
+    letter-spacing: -0.04em; font-variant-numeric: tabular-nums;
+  }
+  .big-title {
+    font-size: clamp(32px, 8.5vw, 48px); font-weight: 900; line-height: 1.12;
+    letter-spacing: -0.025em;
+  }
+  .mid-title {
+    font-size: clamp(22px, 5.5vw, 30px); font-weight: 800; line-height: 1.25;
+    letter-spacing: -0.015em;
+  }
+  .lead {
+    font-size: 15px; line-height: 1.7; color: rgba(255,255,255,0.82); margin-top: 12px;
+  }
+  .accent-text {
+    background: linear-gradient(135deg, #fff 0%, var(--accent, #ff8fa3) 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+
+  /* Glass cards */
+  .glass {
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 22px; padding: 18px;
+  }
+
+  /* Couple Avatars Lockup */
+  .couple-avatars {
+    display: flex; align-items: center; gap: 0; margin-bottom: 22px;
+  }
+  .av {
+    width: 66px; height: 66px; border-radius: 50%; object-fit: cover;
+    border: 3px solid rgba(255,255,255,0.9); box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+    background: #222;
+  }
+  .av.av-her { margin-left: -14px; }
+  .heart-pill {
+    margin-left: 14px; padding: 6px 14px; border-radius: 999px;
+    background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22);
+    font-size: 13px; font-weight: 700; letter-spacing: 0.04em;
+  }
+
+  /* Swipe Cue */
+  .swipe-cue {
+    position: absolute; bottom: calc(18px + var(--safe-bottom)); left: 50%; transform: translateX(-50%);
+    z-index: 20; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    font-size: 11px; letter-spacing: 0.18em; opacity: 0.65; cursor: pointer;
+    animation: bounceCue 2s ease-in-out infinite;
+  }
+  @keyframes bounceCue { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -7px); } }
+
+  /* SLIDE PALETTES (Each slide has its own bold Wrapped mood!) */
+  .s-cover { background: radial-gradient(circle at 20% 20%, #3b0a2a 0%, #120618 48%, #07070c 100%); --accent: #ff6b8b; }
+  .s-first { background: linear-gradient(155deg, #170f2e 0%, #2a144d 52%, #0e0a1f 100%); --accent: #c084fc; }
+  .s-scale { background: linear-gradient(145deg, #ff3b5c 0%, #c9184a 45%, #2b0718 100%); --accent: #ffd166; }
+  .s-arc   { background: linear-gradient(155deg, #042f2e 0%, #064e3b 48%, #021817 100%); --accent: #34d399; }
+  .s-speed { background: linear-gradient(155deg, #0b1957 0%, #1d4ed8 55%, #071033 100%); --accent: #fbbf24; }
+  .s-night { background: linear-gradient(165deg, #050816 0%, #11183c 55%, #02030a 100%); --accent: #38bdf8; }
+  .s-streak{ background: linear-gradient(145deg, #7c2d12 0%, #c2410c 46%, #1f0a05 100%); --accent: #fde047; }
+  .s-sweet { background: linear-gradient(150deg, #4c0519 0%, #881337 52%, #1c0510 100%); --accent: #fda4af; }
+  .s-words { background: linear-gradient(155deg, #111315 0%, #1b2218 55%, #090b0a 100%); --accent: #bef264; }
+  .s-2026  { background: linear-gradient(145deg, #1e1b4b 0%, #4c1d95 50%, #0f0720 100%); --accent: #f472b6; }
+  .s-end   { background: radial-gradient(circle at 50% 0%, #311042 0%, #0b0a14 55%, #050509 100%); --accent: #f9a8d4; }
+
+  /* Chat Bubbles Replay */
+  .bubble-list { display: flex; flex-direction: column; gap: 12px; margin-top: 20px; }
+  .b-row { display: flex; align-items: flex-end; gap: 10px; }
+  .b-row.self { flex-direction: row-reverse; }
+  .b-av { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 1.5px solid rgba(255,255,255,0.5); flex-shrink: 0; }
+  .bubble {
+    max-width: 78%; padding: 11px 15px; border-radius: 18px;
+    font-size: 14px; line-height: 1.5; position: relative;
+    background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.18);
+  }
+  .b-row.self .bubble {
+    background: linear-gradient(135deg, #a855f7, #ec4899); border-color: transparent;
+    border-bottom-right-radius: 5px;
+  }
+  .b-row.her .bubble { border-bottom-left-radius: 5px; }
+  .b-time { font-size: 11px; opacity: 0.6; margin-top: 4px; }
+
+  /* Stat Grid Pills */
+  .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 18px; }
+  .stat-box {
+    background: rgba(0,0,0,0.22); border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 18px; padding: 14px 15px;
+  }
+  .stat-box .k { font-size: 12px; opacity: 0.72; }
+  .stat-box .v { font-size: 24px; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .stat-box .sub { font-size: 11px; opacity: 0.65; margin-top: 2px; }
+
+  /* Split Bar */
+  .split-bar {
+    height: 12px; border-radius: 99px; overflow: hidden; display: flex;
+    background: rgba(255,255,255,0.15); margin: 10px 0 8px;
+  }
+  .split-me { background: linear-gradient(90deg, #fff, #fde047); transition: width 1.1s var(--ease-expo); }
+  .split-her { background: linear-gradient(90deg, #fb7185, #f43f5e); transition: width 1.1s var(--ease-expo); }
+  .split-legend { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; opacity: 0.9; }
+
+  /* Yearly Cards + Waveform */
+  .year-bars { display: flex; align-items: flex-end; gap: 12px; height: 150px; margin-top: 20px; padding: 0 4px; }
+  .y-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 6px; }
+  .y-val { font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; opacity: 0.92; }
+  .y-bar-wrap { width: 100%; flex: 1; display: flex; align-items: flex-end; }
+  .y-bar {
+    width: 100%; border-radius: 12px 12px 6px 6px; min-height: 14px;
+    background: linear-gradient(180deg, #34d399 0%, rgba(52,211,153,0.28) 100%);
+    transform-origin: bottom; transform: scaleY(0);
+    transition: transform 0.95s var(--ease-expo);
+  }
+  .y-col.peak .y-bar { background: linear-gradient(180deg, #fde047 0%, #34d399 100%); box-shadow: 0 0 24px rgba(52,211,153,0.45); }
+  .slide.in-view .y-bar { transform: scaleY(1); }
+  .y-lbl { font-size: 13px; font-weight: 800; letter-spacing: 0.04em; }
+
+  /* 24-Hour Interactive Neon Bars */
+  .hour-chart {
+    display: flex; align-items: flex-end; gap: 3px; height: 126px; margin-top: 18px;
+    padding: 12px 10px 8px; border-radius: 18px; background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .h-bar-col {
+    flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end;
+    align-items: center; cursor: pointer; position: relative;
+  }
+  .h-bar {
+    width: 100%; border-radius: 4px 4px 2px 2px; min-height: 3px;
+    background: linear-gradient(180deg, #38bdf8, rgba(56,189,248,0.25));
+    transition: transform 0.25s, filter 0.25s;
+  }
+  .h-bar.night { background: linear-gradient(180deg, #f472b6, rgba(244,114,182,0.3)); }
+  .h-bar.peak { background: linear-gradient(180deg, #fde047, #38bdf8); box-shadow: 0 0 14px rgba(253,224,71,0.6); }
+  .h-bar-col:hover .h-bar, .h-bar-col.active .h-bar { filter: brightness(1.35); transform: scaleY(1.06); }
+  .hour-axis { display: flex; justify-content: space-between; font-size: 11px; opacity: 0.55; margin-top: 6px; padding: 0 6px; }
+  .hour-tip { margin-top: 10px; font-size: 13px; color: #7dd3fc; font-weight: 600; min-height: 20px; }
+
+  /* Duel Cards (Speed) */
+  .duel { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+  .duel-card {
+    background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 20px; padding: 16px; text-align: center;
+  }
+  .duel-card img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; margin-bottom: 8px; }
+  .duel-card .num { font-size: 28px; font-weight: 900; color: #fbbf24; margin: 4px 0; }
+
+  /* Sweet Lyric Rows */
+  .sweet-list { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+  .sweet-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 14px; border-radius: 16px;
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12);
+  }
+  .sweet-word { font-size: 17px; font-weight: 900; min-width: 82px; }
+  .sweet-bar-bg { flex: 1; height: 8px; border-radius: 99px; background: rgba(255,255,255,0.12); overflow: hidden; }
+  .sweet-bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #fda4af, #fb7185); }
+  .sweet-cnt { font-size: 18px; font-weight: 900; font-variant-numeric: tabular-nums; min-width: 56px; text-align: right; color: #fecdd3; }
+
+  /* Kinetic Typography Word Cloud */
+  .tab-pills { display: inline-flex; gap: 6px; padding: 4px; border-radius: 999px; background: rgba(255,255,255,0.08); margin-top: 14px; }
+  .tab-pill {
+    border: none; background: transparent; color: rgba(255,255,255,0.7);
+    padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 700; cursor: pointer;
+    transition: all 0.25s;
+  }
+  .tab-pill.active { background: #bef264; color: #090b0a; }
+  .word-cloud {
+    display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center;
+    margin-top: 16px; min-height: 210px; align-content: flex-start;
+  }
+  .w-chip {
+    display: inline-flex; align-items: baseline; gap: 5px;
+    padding: 6px 13px; border-radius: 999px;
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.13);
+    font-weight: 800; transition: transform 0.25s var(--ease-spring), background 0.25s;
+  }
+  .w-chip:hover { transform: scale(1.08); background: rgba(190,242,100,0.22); }
+  .w-chip.top { background: #bef264; color: #090b0a; border-color: transparent; font-size: 20px; padding: 8px 16px; }
+  .w-chip.hi  { background: rgba(190,242,100,0.18); color: #ecfccb; border-color: rgba(190,242,100,0.35); font-size: 16px; }
+  .w-chip.md  { font-size: 14px; color: rgba(255,255,255,0.88); }
+  .w-chip .wc { font-size: 11px; opacity: 0.65; font-weight: 600; }
+
+  /* Peak & Milestone Pills */
+  .peak-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 14px; border-radius: 16px; background: rgba(0,0,0,0.24);
+    border: 1px solid rgba(255,255,255,0.14); margin-top: 8px;
+  }
+  .peak-rank { font-size: 12px; font-weight: 900; color: #fde047; letter-spacing: 0.08em; }
+
+  /* Final Holographic Wrapped Ticket Card */
+  .ticket {
+    position: relative; border-radius: 26px; padding: 22px 20px;
+    background: linear-gradient(145deg, rgba(255,255,255,0.13) 0%, rgba(255,255,255,0.04) 100%);
+    border: 1px solid rgba(255,255,255,0.24);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.28);
+    overflow: hidden;
+  }
+  .ticket::before {
+    content: ""; position: absolute; inset: -40%; pointer-events: none;
+    background: conic-gradient(from 120deg, transparent 0deg, rgba(244,114,182,0.16) 60deg, rgba(56,189,248,0.14) 130deg, transparent 210deg);
+    animation: spin 16s linear infinite;
+  }
+  .ticket-inner { position: relative; z-index: 2; }
+  .ticket-stats {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    margin: 16px 0; padding: 14px 0;
+    border-top: 1px dashed rgba(255,255,255,0.22);
+    border-bottom: 1px dashed rgba(255,255,255,0.22);
+    text-align: center;
+  }
+  .ticket-stats .tn { font-size: 20px; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .ticket-stats .tl { font-size: 11px; opacity: 0.7; margin-top: 2px; }
+
+  /* Action Buttons */
+  .btn-row { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  .btn-primary {
+    flex: 1; min-width: 160px; padding: 14px 18px; border-radius: 999px; border: none;
+    background: linear-gradient(135deg, #ff4d6d 0%, #c084fc 100%);
+    color: #fff; font-size: 15px; font-weight: 800; cursor: pointer;
+    box-shadow: 0 12px 28px rgba(255,77,109,0.38);
+    transition: transform 0.2s var(--ease-spring), filter 0.2s;
+  }
+  .btn-primary:hover { transform: translateY(-2px); filter: brightness(1.08); }
+  .btn-ghost {
+    padding: 14px 18px; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.26); background: rgba(255,255,255,0.08);
+    color: #fff; font-size: 14px; font-weight: 700; cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,0.16); }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 28px; left: 50%; transform: translate(-50%, 24px);
+    background: rgba(15,15,24,0.92); border: 1px solid rgba(255,255,255,0.22);
+    padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 700;
+    opacity: 0; pointer-events: none; z-index: 200; transition: all 0.35s var(--ease-expo);
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* Subtle stars for midnight slide */
+  .stars {
+    position: absolute; inset: 0; pointer-events: none;
+    background-image:
+      radial-gradient(1.5px 1.5px at 14% 22%, #fff, transparent),
+      radial-gradient(1px 1px at 78% 18%, rgba(255,255,255,0.8), transparent),
+      radial-gradient(2px 2px at 88% 42%, #7dd3fc, transparent),
+      radial-gradient(1px 1px at 26% 68%, rgba(255,255,255,0.7), transparent),
+      radial-gradient(1.5px 1.5px at 64% 78%, #f472b6, transparent),
+      radial-gradient(1px 1px at 42% 14%, rgba(255,255,255,0.85), transparent);
+    opacity: 0.7;
+  }
+</style>
+</head>
+<body>
+<div class="grain"></div>
+<div class="progress-wrap" id="progressBar"></div>
+
+<div class="hud-top">
+  <div class="hud-badge"><span class="hud-dot"></span><span id="chapterLabel">WRAPPED · 2023—2026</span></div>
+  <button class="music-btn" id="musicBtn" title="开启/关闭氛围轻音乐" aria-label="背景音乐开关">
+    <span class="vinyl"></span>
+  </button>
+</div>
+
+<main class="deck" id="deck">
+  <!-- SLIDE 1: COVER -->
+  <section class="slide s-cover" data-chapter="OUR WRAPPED · 2023—2026">
+    <div class="blob" style="width:340px;height:340px;background:#ff2e63;top:-90px;right:-90px;"></div>
+    <div class="blob b2" style="width:300px;height:300px;background:#7c3aed;bottom:-80px;left:-90px;"></div>
+    <div class="stage">
+      <div class="couple-avatars anim d1" id="coverAvatars"></div>
+      <div class="eyebrow anim d2">EXCLUSIVE COUPLE WRAPPED · 2026</div>
+      <h1 class="big-title anim d3">
+        关于<span class="accent-text" id="coverNames"></span><br/>这 <span class="accent-text" data-count="journey_days">0</span> 天的故事
+      </h1>
+      <p class="lead anim d4" id="coverSub"></p>
+      <div class="btn-row anim d5" style="margin-top:26px;">
+        <button class="btn-primary" onclick="goSlide(1)">开启我们的年度回忆 →</button>
+      </div>
+    </div>
+    <div class="swipe-cue" onclick="goSlide(1)"><span>向上滑动 · SWIPE UP</span><span>↓</span></div>
+  </section>
+
+  <!-- SLIDE 2: FIRST ENCOUNTER -->
+  <section class="slide s-first" data-chapter="01 · 故事的起点">
+    <div class="blob" style="width:320px;height:320px;background:#9333ea;top:-80px;left:-60px;"></div>
+    <div class="blob b2" style="width:260px;height:260px;background:#ec4899;bottom:-70px;right:-70px;"></div>
+    <div class="stage">
+      <div class="eyebrow anim d1">CHAPTER 01 · THE BEGINNING</div>
+      <div class="hero-num accent-text anim d2" id="firstDateHero"></div>
+      <div class="mid-title anim d3" style="margin-top:10px;" id="firstTimeSub"></div>
+      <p class="lead anim d3">所有轰轰烈烈的偏爱，都始于那一刻屏幕亮起的第一句问候。</p>
+      <div class="bubble-list anim d4" id="firstBubbles"></div>
+    </div>
+    <div class="swipe-cue" onclick="goSlide(2)"><span>继续</span><span>↓</span></div>
+  </section>
+
+  <!-- SLIDE 3: SCALE & GRAVITY -->
+  <section class="slide s-scale" data-chapter="02 · 数据的重量">
+    <div class="blob" style="width:360px;height:360px;background:#fb7185;top:-110px;right:-90px;"></div>
+    <div class="blob b2" style="width:280px;height:280px;background:#f59e0b;bottom:-90px;left:-70px;"></div>
+    <div class="stage">
+      <div class="eyebrow anim d1">CHAPTER 02 · TOTAL VOLUME</div>
+      <div class="lead anim d1" style="margin-top:0;margin-bottom:4px;">我们一共彼此发送了</div>
+      <div class="hero-num anim d2"><span data-count="total_msgs">0</span><span style="font-size:28px;margin-left:6px;">条</span></div>
+      <div class="lead anim d3" id="bookEquiv"></div>
+      <div class="anim d4" style="margin-top:14px;">
+        <div class="split-bar"><div class="split-me" id="splitMe"></div><div class="split-her" id="splitHer"></div></div>
+        <div class="split-legend" id="splitLegend"></div>
+      </div>
+      <div class="stat-grid anim d5" id="mediaGrid"></div>
+    </div>
+    <div class="swipe-cue" onclick="goSlide(3)"><span>继续</span><span>↓</span></div>
+  </section>
+
+  <!-- SLIDE 4: 2026 HEATING-UP ARC -->
+  <section class="slide s-arc" data-chapter="03 · 2026 升温曲线">
+    <div class="blob" style="width:340px;height:340px;background:#10b981;top:-100px;left:-80px;"></div>
+    <div class="blob b2" style="width:260px;height:260px;background:#0ea5e9;bottom:-80px;right:-70px;"></div>
+    <div class="stage">
+      <div class="eyebrow anim d1">CHAPTER 03 · THE IGNITION</div>
+      <h2 class="big-title anim d2" id="arcHeadline"></h2>
+      <p class="lead anim d3" id="arcDesc"></p>
+      <div class="glass anim d4" style="margin-top:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;opacity:0.78;margin-bottom:6px;">
+          <span>2026 全年 12 个月升温波形</span>
+          <span id="arcMonthTip" style="color:#fde047;font-weight:700;">点击柱条查看单月条数</span>
+        </div>
+        <div class="year-bars" style="height:142px;margin-top:10px;gap:6px;" id="yearBars"></div>
+      </div>
+    </div>
+    <div class="swipe-cue" onclick="goSlide(4)"><span>继续</span><span>↓</span></div>
+  </section>
+
+  <!-- SLIDE 5: SPEED & DEVOTION -->
+  <section class="slide s-speed" data-chapter="04 · 偏爱与秒回">
+    <div class="blob" style="width:340px;height:340px;background:#3b82f6;top:-90px;right:-80px;"></div>
+    <div class="blob b2" style="width:280px;height:280px;background:#f59e0b;bottom:-90px;left:-80px;"></div>
+    <div class="stage">
+      <div class="eyebrow anim d1">CHAPTER 04 · INSTANT DEVOTION</div>
+      <div class="lead anim d1" style="margin-top:0;">你们 1 分钟内极速秒回率高达</div>
+      <div class="hero-num accent-text anim d2" id="fastRatioHero"></div>
+      <p class="lead anim d3" id="speedDesc"></p>
+      <div class="duel anim d4" id="duelCards"></div>
+      <div class="glass anim d5" style="margin-top:12px;padding:13px 16px;font-size:13px;line-height:1.65;" id="initSummary"></div>
+    </div>
+    <div class="swipe-cue" onclick="goSlide(5)"><span>继续</span><span>↓</span></div>
+  </section>
+
+  <!-- SLIDE 6: 24H RHYTHM & MIDNIGHT -->
+  <section class="slide s-night" data-chapter="05 · 24小时与深夜">
+    <div class="stars"></div>
+    <div class="blob" style="width:320px;height:320px;background:#1d4ed8;top:-90px;left:-70px;opacity:0.45;"></div>
+    <div class="blob b2" style="width:280px;height:280px;background:#db2777;bottom:-90px;right:-80px;opacity:0.4;"></div>
+    <div class="stage">
+      <div class="eyebrow anim d1">CHAPTER 05 · MIDNIGHT FREQUENCY</div>
+      <h2 class="big-title anim d2" id="nightHeadline"></h2>
+      <p class="lead anim d3" id="nightDesc"></p>
+      <div class="anim d4">
+        <div class="hour-chart" id="hourChart"></div>
+        <div class="hour-axis"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:00</span></div>
+        <div class="hour-tip" id="hourTip">轻触柱条查看每个整点的消息热度</div>
+      </div>
+      <div class="glass anim d5" style="margin-top:10px;padding:13px 16px;font-size:13px;line-height:1.6;" id="latestNightBox"></div>
+    </div>
+    <div class="swipe-cue" onclick="goSlide(6)"><span>继续</span><span>↓</span></div>
+  </section>
+
+  <!-- SLIDE 7: 95-DAY STREAK & PEAK DAYS -->
+  <section class="slide s-streak" data-chapter="06 · 心动连击与高光日">
+    <div class="blob" style="width:340px;height:340px;background:#ea580c;top:-100px;right:-80px;"></div>
+    <div class="blob b2" style="width:280px;height:280px;background:#facc15;bottom:-100px;left:-70px;opacity:0.45;"></div>
+    <div class="stage">
+      <div class="eyebrow anim d1">CHAPTER 06 · UNBROKEN STREAK</div>
+      <div class="lead anim d1" style="margin-top:0;">最长连续每天不间断聊天</div>
+      <div class="hero-num accent-text anim d2"><span data-count="streak_days">0</span><span style="font-size:28px;margin-left:6px;">天</span></div>
+      <p class="lead anim d3" id="streakSub"></p>
+      <div class="anim d4" style="margin-top:14px;">
+        <div style="font-size:12px;font-weight:700;letter-spacing:0.12em;opacity:0.75;margin-bottom:6px;">TOP 3 消息最爆炸的日子</div>
+        <div id="peakDaysList"></div>
+      </div>
+    </div>
+    <div class="swipe-cue" onclick="goSlide(7)"><span>继续</span><span>↓</span></div>
+  </section>
+
+  <!-- SLIDE 8: SWEET AFFECTION WORDS -->
+  <section class="slide s-sweet" data-chapter="07 · 藏在字里的爱意">
+    <div class="blob" style="width:340px;height:340px;background:#e11d48;top:-90px;left:-80px;"></div>
+    <div class="blob b2" style="width:280px;height:280px;background:#f472b6;bottom:-90px;right:-70px;"></div>
+    <div class="stage">
+      <div class="eyebrow anim d1">CHAPTER 07 · LOVE IN WORDS</div>
+      <h2 class="big-title anim d2">那些反复说出口的<br/><span class="accent-text">温柔与牵挂</span></h2>
+      <p class="lead anim d3">把聊天记录拆开，原来爱意一直藏在最日常的字眼里面。</p>
+      <div class="sweet-list anim d4" id="sweetList"></div>
+    </div>
+    <div class="swipe-cue" onclick="goSlide(8)"><span>继续</span><span>↓</span></div>
+  </section>
+
+  <!-- SLIDE 9: SIGNATURE VOCABULARY UNIVERSE -->
+  <section class="slide s-words" data-chapter="08 · 专属高频词宇宙">
+    <div class="blob" style="width:320px;height:320px;background:#84cc16;top:-110px;right:-80px;opacity:0.35;"></div>
+    <div class="blob b2" style="width:260px;height:260px;background:#22c55e;bottom:-100px;left:-80px;opacity:0.3;"></div>
+    <div class="stage">
+      <div class="eyebrow anim d1">CHAPTER 08 · OUR VOCABULARY</div>
+      <h2 class="big-title anim d2">属于我们的<br/><span class="accent-text">高频暗号宇宙</span></h2>
+      <div class="tab-pills anim d3" id="wordTabs"></div>
+      <div class="word-cloud anim d4" id="wordCloud"></div>
+      <div class="glass anim d5" style="margin-top:12px;padding:12px 15px;font-size:13px;" id="emojiRow"></div>
+    </div>
+    <div class="swipe-cue" onclick="goSlide(9)"><span>继续</span><span>↓</span></div>
+  </section>
+
+  <!-- SLIDE 10: SPECIAL RITUAL DAYS & 2026 RECAP -->
+  <section class="slide s-2026" data-chapter="09 · 我们的仪式感">
+    <div class="blob" style="width:340px;height:340px;background:#a855f7;top:-90px;left:-80px;"></div>
+    <div class="blob b2" style="width:300px;height:300px;background:#ec4899;bottom:-90px;right:-70px;"></div>
+    <div class="stage">
+      <div class="eyebrow anim d1">CHAPTER 09 · SPECIAL MOMENTS</div>
+      <h2 class="big-title anim d2">每个特别的日子，<br/><span class="accent-text" id="y2026Hero"></span></h2>
+      <p class="lead anim d3" id="y2026Desc"></p>
+      <div class="anim d4" style="margin-top:16px;" id="specialDatesList"></div>
+      <div class="stat-grid anim d5" id="y2026Stats"></div>
+    </div>
+    <div class="swipe-cue" onclick="goSlide(10)"><span>揭晓最终纪念卡</span><span>↓</span></div>
+  </section>
+
+  <!-- SLIDE 11: FINAL WRAPPED CARD & 2K POSTER EXPORT -->
+  <section class="slide s-end" data-chapter="FINALE · 专属纪念卡">
+    <div class="blob" style="width:360px;height:360px;background:#ec4899;top:-110px;right:-90px;opacity:0.5;"></div>
+    <div class="blob b2" style="width:320px;height:320px;background:#6366f1;bottom:-100px;left:-90px;opacity:0.5;"></div>
+    <div class="stage">
+      <div class="eyebrow anim d1">OUR WRAPPED PERSONA · FINALE</div>
+      <div class="ticket anim d2">
+        <div class="ticket-inner">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div style="display:flex;align-items:center;gap:10px;" id="ticketAvatars"></div>
+            <span style="font-size:11px;font-weight:800;letter-spacing:0.14em;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,0.14);" id="ticketEn"></span>
+          </div>
+          <div class="big-title accent-text" style="font-size:clamp(26px,7vw,34px);margin-top:16px;" id="personaTitle"></div>
+          <div style="font-size:13px;font-weight:700;opacity:0.86;margin-top:6px;" id="personaSub"></div>
+          <div class="ticket-stats" id="ticketStats"></div>
+          <p style="font-size:13px;line-height:1.68;color:rgba(255,255,255,0.82);" id="personaDesc"></p>
+          <div style="margin-top:14px;display:flex;justify-content:space-between;font-size:11px;opacity:0.55;letter-spacing:0.1em;">
+            <span id="ticketRange"></span>
+            <span>LOVE WRAPPED · 2026</span>
+          </div>
+        </div>
+      </div>
+      <div class="btn-row anim d3">
+        <button class="btn-primary" id="savePosterBtn">保存 2K 高清纪念海报 (PNG)</button>
+        <button class="btn-ghost" onclick="goSlide(0)">重温一遍</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+<div class="poster-modal" id="posterModal">
+  <div class="poster-hint">📱 手机端直接「长按下方海报」即可保存到相册</div>
+  <img id="posterImg" alt="年度纪念海报" />
+  <div class="btn-row" style="margin-top:0;justify-content:center;">
+    <a class="btn-primary" id="posterDlLink" style="text-decoration:none;text-align:center;flex:0 0 auto;padding:11px 22px;font-size:14px;">电脑直接下载 PNG</a>
+    <button class="btn-ghost" style="padding:11px 22px;" onclick="document.getElementById('posterModal').classList.remove('open')">关闭</button>
+  </div>
+</div>
+<canvas id="posterCanvas" width="1080" height="1920" style="display:none;"></canvas>
+
+<script>
+const DATA = {"me_name": "顾言不是很闲", "her_name": "潇潇", "avatar_me": "data:image/jpeg;base64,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", "avatar_her": "data:image/jpeg;base64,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", "first_date": "2023.04.06", "first_time": "19:51", "last_date": "2026.12.30", "journey_days": 1365, "active_days": 260, "total_msgs": 50545, "self_msgs": 30062, "her_msgs": 20483, "total_chars": 319766, "self_chars": 194038, "her_chars": 125728, "little_prince_books": 12.8, "media": {"text": 42645, "image": 2755, "sticker": 2393, "voice": 195, "video": 239, "call": 305, "link": 2000}, "first_bubbles": [{"is_self": true, "sender": "顾言不是很闲", "text": "来来来", "time": "2023.04.06 19:52"}, {"is_self": false, "sender": "潇潇", "text": "这不是有我的微信吗？", "time": "2023.04.06 19:52"}, {"is_self": true, "sender": "顾言不是很闲", "text": "这不刚加上", "time": "2023.04.06 19:52"}], "years": [{"year": 2023, "total": 37, "self": 19, "her": 18, "chars": 246, "days": 1}, {"year": 2024, "total": 207, "self": 102, "her": 105, "chars": 971, "days": 15}, {"year": 2025, "total": 198, "self": 124, "her": 74, "chars": 918, "days": 14}, {"year": 2026, "total": 50103, "self": 29817, "her": 20286, "chars": 317631, "days": 230}], "months": [{"ym": "2023-04", "total": 37}, {"ym": "2024-07", "total": 28}, {"ym": "2024-08", "total": 31}, {"ym": "2024-09", "total": 11}, {"ym": "2024-10", "total": 41}, {"ym": "2024-11", "total": 63}, {"ym": "2024-12", "total": 33}, {"ym": "2025-01", "total": 103}, {"ym": "2025-02", "total": 23}, {"ym": "2025-09", "total": 2}, {"ym": "2025-11", "total": 2}, {"ym": "2025-12", "total": 68}, {"ym": "2026-01", "total": 16}, {"ym": "2026-05", "total": 4239}, {"ym": "2026-06", "total": 4615}, {"ym": "2026-07", "total": 2479}, {"ym": "2026-08", "total": 5525}, {"ym": "2026-09", "total": 4767}, {"ym": "2026-10", "total": 9790}, {"ym": "2026-11", "total": 8090}, {"ym": "2026-12", "total": 10582}], "peak_month": {"ym": "2026-12", "total": 10582}, "y2026": {"year": 2026, "total": 50103, "self": 29817, "her": 20286, "chars": 317631, "days": 230, "months": [16, 0, 0, 0, 4239, 4615, 2479, 5525, 4767, 9790, 8090, 10582], "hours": [3751, 1390, 938, 228, 50, 15, 114, 549, 1213, 1699, 2057, 2966, 3231, 1689, 2022, 2717, 2803, 3155, 3459, 3561, 2320, 2055, 3207, 4914], "peak_month": 12, "peak_day": {"date": "2026-12-29", "total": 851, "self": 541, "her": 310, "chars": 5667}, "top_words": [{"word": "一会", "count": 575}, {"word": "还有", "count": 464}, {"word": "睡觉", "count": 428}, {"word": "打电话", "count": 393}, {"word": "吃饭", "count": 388}, {"word": "潇潇", "count": 362}, {"word": "翼展", "count": 346}, {"word": "看看", "count": 342}, {"word": "有点", "count": 341}, {"word": "直接", "count": 321}, {"word": "好好", "count": 304}, {"word": "下班", "count": 273}, {"word": "我要", "count": 270}, {"word": "晚上", "count": 260}, {"word": "手机", "count": 259}, {"word": "回家", "count": 258}, {"word": "好吃", "count": 250}, {"word": "老师", "count": 245}, {"word": "开始", "count": 237}, {"word": "发现", "count": 235}]}, "reply": {"all": {"median": 16, "fast_ratio": 73.2, "count": 21171}, "me": {"median": 14, "fast_ratio": 79.2, "count": 10649}, "her": {"median": 20, "fast_ratio": 67.1, "count": 10522}, "all_median_str": "16 秒", "me_median_str": "14 秒", "her_median_str": "20 秒"}, "initiators": {"conv_me": 332, "conv_her": 259, "first_me": 136, "first_her": 124, "last_me": 162, "last_her": 98}, "hours": [3861, 1390, 961, 228, 50, 15, 114, 549, 1214, 1701, 2059, 2976, 3240, 1706, 2026, 2790, 2823, 3170, 3472, 3611, 2323, 2076, 3239, 4951], "hours_self": [2156, 775, 535, 126, 30, 12, 74, 380, 868, 1079, 1320, 1798, 1989, 1004, 1214, 1640, 1632, 1972, 2106, 2133, 1326, 1251, 1878, 2764], "hours_her": [1705, 615, 426, 102, 20, 3, 40, 169, 346, 622, 739, 1178, 1251, 702, 812, 1150, 1191, 1198, 1366, 1478, 997, 825, 1361, 2187], "peak_hour": 23, "late_night": {"total": 6490, "ratio": 12.8, "latest": {"sec": 17974, "date": "2026.11.02", "time": "04:59", "sender": "潇潇"}, "top_night": {"date": "2026.09.23", "count": 300}}, "streak": {"days": 95, "start": "2026-09-27", "end": "2026-12-30", "msgs": 29123}, "peak_days": [{"date": "2026-12-29", "total": 851, "self": 541, "her": 310, "chars": 5667, "late": 247}, {"date": "2026-12-28", "total": 771, "self": 498, "her": 273, "chars": 5741, "late": 186}, {"date": "2026-10-15", "total": 734, "self": 444, "her": 290, "chars": 5327, "late": 297}], "special_dates": [{"name": "圣诞节 12.25", "count": 359}, {"name": "520 告白日", "count": 194}, {"name": "跨年夜 / 元旦", "count": 11}], "sweet_words": [{"label": "想你", "tag": "想你", "total": 542, "me": 347, "her": 195}, {"label": "吃饭/干饭", "tag": "日常关心", "total": 508, "me": 295, "her": 213}, {"label": "在干嘛", "tag": "随时惦记", "total": 437, "me": 209, "her": 228}, {"label": "晚安", "tag": "晚安", "total": 360, "me": 195, "her": 165}, {"label": "早安", "tag": "早安", "total": 240, "me": 153, "her": 87}, {"label": "哈哈哈哈", "tag": "大笑瞬间", "total": 102, "me": 16, "her": 86}], "words": {"all": [{"word": "一会", "count": 576}, {"word": "还有", "count": 465}, {"word": "睡觉", "count": 429}, {"word": "打电话", "count": 393}, {"word": "吃饭", "count": 392}, {"word": "潇潇", "count": 362}, {"word": "有点", "count": 346}, {"word": "翼展", "count": 346}, {"word": "看看", "count": 343}, {"word": "直接", "count": 322}, {"word": "好好", "count": 305}, {"word": "我要", "count": 273}, {"word": "下班", "count": 273}, {"word": "晚上", "count": 266}, {"word": "手机", "count": 259}, {"word": "回家", "count": 258}, {"word": "好吃", "count": 251}, {"word": "老师", "count": 246}, {"word": "开始", "count": 241}, {"word": "发现", "count": 237}, {"word": "舍友", "count": 235}, {"word": "好看", "count": 233}, {"word": "下午", "count": 231}, {"word": "哇塞", "count": 225}, {"word": "休息", "count": 217}, {"word": "晚安", "count": 215}], "me": [{"word": "潇潇", "count": 362}, {"word": "一会", "count": 427}, {"word": "还有", "count": 348}, {"word": "准备", "count": 161}, {"word": "看看", "count": 262}, {"word": "估计", "count": 72}, {"word": "同事", "count": 76}, {"word": "要是", "count": 124}, {"word": "发现", "count": 180}, {"word": "好玩", "count": 122}, {"word": "睡醒", "count": 86}, {"word": "下班", "count": 195}, {"word": "公司", "count": 130}, {"word": "一块", "count": 80}, {"word": "回家", "count": 174}, {"word": "开始", "count": 165}, {"word": "直接", "count": 200}, {"word": "刚刚", "count": 131}], "her": [{"word": "翼展", "count": 345}, {"word": "哇塞", "count": 177}, {"word": "睡觉", "count": 234}, {"word": "里面", "count": 75}, {"word": "为啥", "count": 73}, {"word": "好好", "count": 165}, {"word": "老师", "count": 143}, {"word": "打电话", "count": 182}, {"word": "以后", "count": 111}, {"word": "洗澡", "count": 97}, {"word": "吃饭", "count": 169}, {"word": "休息", "count": 119}, {"word": "展展", "count": 32}, {"word": "咱们", "count": 32}, {"word": "有点", "count": 148}, {"word": "发酵", "count": 29}, {"word": "好吃", "count": 118}, {"word": "不想", "count": 96}], "y2026": [{"word": "一会", "count": 575}, {"word": "还有", "count": 464}, {"word": "睡觉", "count": 428}, {"word": "打电话", "count": 393}, {"word": "吃饭", "count": 388}, {"word": "潇潇", "count": 362}, {"word": "翼展", "count": 346}, {"word": "看看", "count": 342}, {"word": "有点", "count": 341}, {"word": "直接", "count": 321}, {"word": "好好", "count": 304}, {"word": "下班", "count": 273}, {"word": "我要", "count": 270}, {"word": "晚上", "count": 260}, {"word": "手机", "count": 259}, {"word": "回家", "count": 258}, {"word": "好吃", "count": 250}, {"word": "老师", "count": 245}, {"word": "开始", "count": 237}, {"word": "发现", "count": 235}]}, "emojis": [{"emoji": "[流泪]", "count": 26}, {"emoji": "❗", "count": 14}, {"emoji": "[OK]", "count": 6}, {"emoji": "🧊", "count": 6}, {"emoji": "👌", "count": 4}, {"emoji": "🐱", "count": 3}], "persona": {"title": "秒回星河 · 双向奔赴", "en": "INSTANT ORBIT", "subtitle": "中位 16 秒回应 · 最长 95 天不断联", "desc": "在 1365 天的轨迹里，超过 73.2% 的回应都落在 1 分钟以内。再普通的日常，只要发给彼此就有了回响。"}};
+
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => Number(n || 0).toLocaleString('zh-CN');
+
+function avatarImg(src, cls, alt) {
+  if (src) return `<img class="${cls}" src="${src}" alt="${alt}" />`;
+  return `<div class="${cls}" style="display:grid;place-items:center;font-weight:900;background:linear-gradient(135deg,#ff4d6d,#7c3aed);">${(alt||'?')[0]}</div>`;
+}
+
+function showToast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+/* ---------- POPULATE SLIDES ---------- */
+(function renderAll() {
+  // Slide 1: Cover
+  $('coverAvatars').innerHTML =
+    avatarImg(DATA.avatar_me, 'av', DATA.me_name) +
+    avatarImg(DATA.avatar_her, 'av av-her', DATA.her_name) +
+    `<span class="heart-pill">${DATA.me_name} × ${DATA.her_name}</span>`;
+  $('coverNames').textContent = ` ${DATA.me_name} 与 ${DATA.her_name} `;
+  $('coverSub').textContent = `从 ${DATA.first_date} 到 ${DATA.last_date}，我们把 ${fmt(DATA.total_msgs)} 次分享与回应，写成了属于两个人的独家记忆。`;
+
+  // Slide 2: First encounter
+  $('firstDateHero').textContent = DATA.first_date;
+  $('firstTimeSub').textContent = `那天 ${DATA.first_time}，我们的故事开始了`;
+  $('firstBubbles').innerHTML = DATA.first_bubbles.map(b => `
+    <div class="b-row ${b.is_self ? 'self' : 'her'}">
+      ${avatarImg(b.is_self ? DATA.avatar_me : DATA.avatar_her, 'b-av', b.sender)}
+      <div>
+        <div class="bubble">${escapeHtml(b.text)}</div>
+        <div class="b-time" style="${b.is_self ? 'text-align:right;' : ''}">${b.sender} · ${b.time}</div>
+      </div>
+    </div>
+  `).join('');
+
+  // Slide 3: Scale
+  $('bookEquiv').innerHTML = `一共写下 <b>${fmt(DATA.total_chars)}</b> 个字，大约相当于我们合写了 <b style="color:#fde047;">${DATA.little_prince_books} 本《小王子》</b>。`;
+  const mePct = DATA.total_msgs ? (DATA.self_msgs / DATA.total_msgs * 100) : 50;
+  const herPct = 100 - mePct;
+  $('splitMe').style.width = mePct.toFixed(1) + '%';
+  $('splitHer').style.width = herPct.toFixed(1) + '%';
+  $('splitLegend').innerHTML = `<span>${DATA.me_name} ${fmt(DATA.self_msgs)} 条 (${mePct.toFixed(1)}%)</span><span>${DATA.her_name} ${fmt(DATA.her_msgs)} 条 (${herPct.toFixed(1)}%)</span>`;
+  $('mediaGrid').innerHTML = [
+    ['互发照片/图片', fmt(DATA.media.image) + ' 张', '定格的日常瞬间'],
+    ['斗图表情包', fmt(DATA.media.sticker) + ' 个', '说不尽的情绪'],
+    ['语音与视频通话', fmt(DATA.media.call) + ' 次', '听见彼此的声音'],
+    ['语音与短视频', fmt(DATA.media.voice + DATA.media.video) + ' 条', `${DATA.media.voice} 条语音 · ${DATA.media.video} 段视频`],
+  ].map(([k, v, s]) => `<div class="stat-box"><div class="k">${k}</div><div class="v">${v}</div><div class="sub">${s}</div></div>`).join('');
+
+  // Slide 4: 2026 Heating-Up Arc
+  const pre2026Total = DATA.years.filter(y => y.year < 2026).reduce((s, y) => s + y.total, 0);
+  const firstHotMonth = DATA.y2026.months.findIndex(v => v >= 500) + 1 || 1;
+  const peakM26Cnt = DATA.y2026.months[DATA.y2026.peak_month - 1] || 0;
+  $('arcHeadline').innerHTML = `从 ${firstHotMonth} 月起，<br/><span class="accent-text">心跳一路升温</span>`;
+  $('arcDesc').innerHTML = pre2026Total > 0
+    ? `2023—2025 年间那 <b>${fmt(pre2026Total)}</b> 条伏笔，在 2026 年 ${firstHotMonth} 月彻底点亮——今年共互发 <b style="color:#fde047;">${fmt(DATA.y2026.total)}</b> 条，<b>${DATA.y2026.peak_month} 月</b>更冲上 <b style="color:#34d399;">${fmt(peakM26Cnt)}</b> 条巅峰！`
+    : `2026 年共互发 <b style="color:#fde047;">${fmt(DATA.y2026.total)}</b> 条消息，<b>${DATA.y2026.peak_month} 月</b>是最炽热的一个月（${fmt(peakM26Cnt)} 条）。`;
+  const maxM26 = Math.max(...DATA.y2026.months, 1);
+  $('yearBars').innerHTML = DATA.y2026.months.map((cnt, i) => {
+    const h = cnt > 0 ? Math.max(10, Math.round(cnt / maxM26 * 100)) : 3;
+    const isPeak = (i + 1) === DATA.y2026.peak_month;
+    return `
+      <div class="y-col ${isPeak ? 'peak' : ''}" style="gap:4px;cursor:pointer;" onclick="pickMonth26(${i})">
+        <div class="y-bar-wrap"><div class="y-bar" style="height:${h}%;opacity:${cnt > 0 ? 1 : 0.22};"></div></div>
+        <div style="font-size:11px;font-weight:700;opacity:${cnt > 0 ? 0.9 : 0.4};">${i+1}月</div>
+      </div>
+    `;
+  }).join('');
+  window.pickMonth26 = (i) => {
+    $('arcMonthTip').textContent = `2026 年 ${i+1} 月：${fmt(DATA.y2026.months[i])} 条消息`;
+  };
+
+  // Slide 5: Speed & Devotion
+  $('fastRatioHero').textContent = `${DATA.reply.all.fast_ratio}%`;
+  $('speedDesc').innerHTML = `每当对方发来消息，平均只需 <b style="color:#fbbf24;">${DATA.reply.all_median_str}</b> 就能收到回应。秒回不是巧合，是把你放在置顶的偏爱。`;
+  $('duelCards').innerHTML = `
+    <div class="duel-card">
+      ${avatarImg(DATA.avatar_me, '', DATA.me_name)}
+      <div style="font-size:13px;font-weight:700;">${DATA.me_name} 回复中位</div>
+      <div class="num">${DATA.reply.me_median_str}</div>
+      <div style="font-size:12px;opacity:0.75;">1分钟内秒回 ${DATA.reply.me.fast_ratio}%</div>
+    </div>
+    <div class="duel-card">
+      ${avatarImg(DATA.avatar_her, '', DATA.her_name)}
+      <div style="font-size:13px;font-weight:700;">${DATA.her_name} 回复中位</div>
+      <div class="num">${DATA.reply.her_median_str}</div>
+      <div style="font-size:12px;opacity:0.75;">1分钟内秒回 ${DATA.reply.her.fast_ratio}%</div>
+    </div>
+  `;
+  const firstWinner = DATA.initiators.first_me >= DATA.initiators.first_her ? DATA.me_name : DATA.her_name;
+  const lastWinner = DATA.initiators.last_me >= DATA.initiators.last_her ? DATA.me_name : DATA.her_name;
+  $('initSummary').innerHTML =
+    `🌅 每天第一句开场：<b>${DATA.me_name}</b> ${DATA.initiators.first_me} 天 vs <b>${DATA.her_name}</b> ${DATA.initiators.first_her} 天（<b>${firstWinner}</b> 更爱先找对方）<br/>` +
+    `🌙 每天最后一句晚安收尾：<b>${DATA.me_name}</b> ${DATA.initiators.last_me} 天 vs <b>${DATA.her_name}</b> ${DATA.initiators.last_her} 天（<b>${lastWinner}</b> 总是陪到最后）`;
+
+  // Slide 6: 24h & Midnight
+  const ph = String(DATA.peak_hour).padStart(2, '0');
+  $('nightHeadline').innerHTML = `每天 <span class="accent-text">${ph}:00</span><br/>最想找你聊天`;
+  $('nightDesc').innerHTML = `凌晨 00:00—05:00 共留下 <b>${fmt(DATA.late_night.total)}</b> 条深夜私语（占总消息 ${DATA.late_night.ratio}%），星光作伴的夜里从不孤单。`;
+  const maxH = Math.max(...DATA.hours, 1);
+  $('hourChart').innerHTML = DATA.hours.map((cnt, hr) => {
+    const pct = Math.max(4, Math.round(cnt / maxH * 100));
+    const cls = hr === DATA.peak_hour ? 'peak' : (hr < 5 ? 'night' : '');
+    return `<div class="h-bar-col" data-hr="${hr}" onclick="pickHour(${hr})"><div class="h-bar ${cls}" style="height:${pct}%"></div></div>`;
+  }).join('');
+  window.pickHour = (hr) => {
+    document.querySelectorAll('.h-bar-col').forEach((el, idx) => el.classList.toggle('active', idx === hr));
+    const hStr = String(hr).padStart(2, '0');
+    $('hourTip').textContent = `${hStr}:00 — ${hStr}:59：共互发 ${fmt(DATA.hours[hr])} 条（${DATA.me_name} ${fmt(DATA.hours_self[hr])} · ${DATA.her_name} ${fmt(DATA.hours_her[hr])}）`;
+  };
+  let lateHtml = '';
+  if (DATA.late_night.top_night) {
+    lateHtml += `✨ 最深聊的凌晨：<b>${DATA.late_night.top_night.date}</b> 零点后一口气聊了 <b style="color:#f472b6;">${fmt(DATA.late_night.top_night.count)}</b> 句`;
+  }
+  if (DATA.late_night.latest) {
+    lateHtml += `<br/>🌌 最晚的一次陪伴：<b>${DATA.late_night.latest.date} 凌晨 ${DATA.late_night.latest.time}</b>，${DATA.late_night.latest.sender} 还没舍得说晚安`;
+  }
+  $('latestNightBox').innerHTML = lateHtml || '你们的作息非常规律，把温柔都留在了清醒的时光里。';
+
+  // Slide 7: Streak & Peak Days
+  const ongoing = DATA.streak.end.replace(/-/g, '.') === DATA.last_date;
+  $('streakSub').innerHTML = `从 <b>${DATA.streak.start.replace(/-/g,'.')}</b> 到 <b>${DATA.streak.end.replace(/-/g,'.')}</b>${ongoing ? '（<b style="color:#fde047;">至今仍在刷新纪录 🔥</b>）' : ''}，整整 <b>${DATA.streak.days}</b> 天日日有回响，期间一共发了 <b style="color:#fde047;">${fmt(DATA.streak.msgs)}</b> 条消息。`;
+  $('peakDaysList').innerHTML = DATA.peak_days.map((d, i) => `
+    <div class="peak-item">
+      <div>
+        <div class="peak-rank">NO.${i+1} · ${d.date.replace(/-/g,'.')}</div>
+        <div style="font-size:12px;opacity:0.78;margin-top:2px;">${DATA.me_name} ${fmt(d.self)} 条 · ${DATA.her_name} ${fmt(d.her)} 条 · 共 ${fmt(d.chars)} 字</div>
+      </div>
+      <div style="font-size:22px;font-weight:900;color:#fde047;font-variant-numeric:tabular-nums;">${fmt(d.total)}<span style="font-size:12px;margin-left:2px;">条</span></div>
+    </div>
+  `).join('');
+
+  // Slide 8: Sweet Words
+  const maxSw = Math.max(...DATA.sweet_words.map(x => x.total), 1);
+  $('sweetList').innerHTML = DATA.sweet_words.map(s => {
+    const pct = Math.max(8, Math.round(s.total / maxSw * 100));
+    const who = s.me >= s.her ? `${DATA.me_name}更常说` : `${DATA.her_name}更常说`;
+    return `
+      <div class="sweet-row">
+        <div>
+          <div class="sweet-word">${s.label}</div>
+          <div style="font-size:11px;opacity:0.62;">${who} (${s.me}/${s.her})</div>
+        </div>
+        <div class="sweet-bar-bg"><div class="sweet-bar-fill" style="width:${pct}%"></div></div>
+        <div class="sweet-cnt">${fmt(s.total)}</div>
+      </div>
+    `;
+  }).join('');
+
+  // Slide 9: Word Cloud Universe
+  const tabs = [
+    ['all', '共同热词'],
+    ['me', DATA.me_name + ' 爱说'],
+    ['her', DATA.her_name + ' 爱说'],
+    ['y2026', '2026 年度'],
+  ];
+  let curWordTab = 'all';
+  function renderWords(key) {
+    curWordTab = key;
+    $('wordTabs').innerHTML = tabs.map(([k, lbl]) =>
+      `<button class="tab-pill ${k === curWordTab ? 'active' : ''}" onclick="setWordTab('${k}')">${lbl}</button>`
+    ).join('');
+    const list = DATA.words[key] || [];
+    $('wordCloud').innerHTML = list.map((item, idx) => {
+      const cls = idx < 3 ? 'top' : (idx < 9 ? 'hi' : 'md');
+      return `<span class="w-chip ${cls}">${escapeHtml(item.word)}<span class="wc">${item.count}</span></span>`;
+    }).join('');
+  }
+  window.setWordTab = renderWords;
+  renderWords('all');
+
+  $('emojiRow').innerHTML = DATA.emojis.length
+    ? `😄 最常刷屏的表情：${DATA.emojis.map(e => `<b style="margin:0 4px;">${escapeHtml(e.emoji)}</b><span style="opacity:0.6;font-size:12px;">×${e.count}</span>`).join(' ')}`
+    : '你们更偏爱用文字和专属表情包表达心情。';
+
+  // Slide 10: Special Ritual Days & 2026 Recap
+  const avgDaily26 = DATA.y2026.days ? Math.round(DATA.y2026.total / DATA.y2026.days) : 0;
+  $('y2026Hero').textContent = `都有你在身边`;
+  $('y2026Desc').innerHTML = `2026 年共有 <b>${DATA.y2026.days}</b> 个聊天日，平均每个有话说的日子都要互发 <b style="color:#fde047;">${fmt(avgDaily26)}</b> 条消息，把普通日常过成了节日。`;
+  $('specialDatesList').innerHTML = (DATA.special_dates.length
+    ? DATA.special_dates.map(sd => `
+      <div class="peak-item" style="background:rgba(255,255,255,0.09);border-color:rgba(244,114,182,0.28);">
+        <div>
+          <div style="font-size:16px;font-weight:900;">✨ ${escapeHtml(sd.name)}</div>
+          <div style="font-size:12px;opacity:0.72;margin-top:2px;">一起度过的纪念日对话</div>
+        </div>
+        <div style="font-size:22px;font-weight:900;color:#f9a8d4;font-variant-numeric:tabular-nums;">${fmt(sd.count)}<span style="font-size:12px;margin-left:2px;">条</span></div>
+      </div>
+    `).join('')
+    : '<div class="glass">每一个相伴的普通日子，都是最珍贵的纪念日。</div>');
+  const peak26Str = DATA.y2026.peak_day ? `${DATA.y2026.peak_day.date.slice(5).replace('-','.')}` : '--';
+  const peak26Cnt = DATA.y2026.peak_day ? `${fmt(DATA.y2026.peak_day.total)} 条消息` : '';
+  const top26Word = DATA.y2026.top_words[0] ? DATA.y2026.top_words[0].word : '陪伴';
+  $('y2026Stats').innerHTML = `
+    <div class="stat-box"><div class="k">2026 聊得最嗨的一天</div><div class="v">${peak26Str}</div><div class="sub">${peak26Cnt}</div></div>
+    <div class="stat-box"><div class="k">2026 年度头号关键词</div><div class="v" style="color:#f472b6;">「${escapeHtml(top26Word)}」</div><div class="sub">${DATA.y2026.top_words[0] ? '出现 ' + DATA.y2026.top_words[0].count + ' 次' : ''}</div></div>
+  `;
+
+  // Slide 11: Final Ticket Card
+  $('ticketAvatars').innerHTML =
+    avatarImg(DATA.avatar_me, 'b-av', DATA.me_name) +
+    avatarImg(DATA.avatar_her, 'b-av', DATA.her_name) +
+    `<span style="font-size:14px;font-weight:800;">${DATA.me_name} × ${DATA.her_name}</span>`;
+  $('ticketEn').textContent = DATA.persona.en;
+  $('personaTitle').textContent = DATA.persona.title;
+  $('personaSub').textContent = DATA.persona.subtitle;
+  $('personaDesc').textContent = DATA.persona.desc;
+  $('ticketRange').textContent = `${DATA.first_date} — ${DATA.last_date}`;
+  $('ticketStats').innerHTML = `
+    <div><div class="tn">${fmt(DATA.journey_days)}</div><div class="tl">相识天数</div></div>
+    <div><div class="tn">${fmt(DATA.total_msgs)}</div><div class="tl">消息总数</div></div>
+    <div><div class="tn">${DATA.streak.days}天</div><div class="tl">最长连击</div></div>
+  `;
+})();
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+/* ---------- DECK NAVIGATION, PROGRESS BAR & COUNT-UP ---------- */
+const deck = $('deck');
+const slides = [...document.querySelectorAll('.slide')];
+const progBar = $('progressBar');
+progBar.innerHTML = slides.map((_, i) => `<div class="prog-seg" data-i="${i}"><div class="prog-fill"></div></div>`).join('');
+const segs = [...progBar.querySelectorAll('.prog-seg')];
+segs.forEach(seg => seg.addEventListener('click', () => goSlide(Number(seg.dataset.i))));
+
+let currentIndex = 0;
+function goSlide(idx) {
+  const clamped = Math.max(0, Math.min(slides.length - 1, idx));
+  slides[clamped].scrollIntoView({ behavior: 'smooth' });
+}
+
+function animateCounter(el, target) {
+  if (el.dataset.done === '1') return;
+  el.dataset.done = '1';
+  const start = performance.now();
+  const dur = 1150;
+  function tick(now) {
+    const p = Math.min(1, (now - start) / dur);
+    const eased = 1 - Math.pow(1 - p, 4);
+    el.textContent = fmt(Math.round(target * eased));
+    if (p < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+const countMap = {
+  journey_days: DATA.journey_days,
+  total_msgs: DATA.total_msgs,
+  streak_days: DATA.streak.days,
+};
+
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(ent => {
+    if (ent.isIntersecting && ent.intersectionRatio >= 0.55) {
+      const idx = slides.indexOf(ent.target);
+      currentIndex = idx;
+      ent.target.classList.add('in-view');
+      $('chapterLabel').textContent = ent.target.dataset.chapter || '';
+      segs.forEach((s, i) => {
+        s.classList.toggle('done', i < idx);
+        s.classList.toggle('active', i === idx);
+      });
+      ent.target.querySelectorAll('[data-count]').forEach(el => {
+        animateCounter(el, countMap[el.dataset.count] || 0);
+      });
+    }
+  });
+}, { root: deck, threshold: 0.6 });
+
+slides.forEach(s => io.observe(s));
+slides[0].classList.add('in-view');
+
+// Keyboard support (Up/Down/Space)
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowDown' || e.key === ' ' || e.key === 'PageDown') {
+    e.preventDefault(); goSlide(currentIndex + 1);
+  } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+    e.preventDefault(); goSlide(currentIndex - 1);
+  }
+});
+
+/* ---------- OFFLINE WEB AUDIO AMBIENT MUSIC BOX ---------- */
+let audioCtx = null, musicTimer = null, isPlaying = false;
+const CHORDS = [
+  [261.63, 329.63, 392.00, 493.88, 587.33], // Cmaj9
+  [220.00, 261.63, 329.63, 392.00, 493.88], // Am9
+  [174.61, 220.00, 261.63, 329.63, 392.00], // Fmaj9
+  [196.00, 246.94, 293.66, 349.23, 440.00], // G9
+];
+let chordStep = 0;
+
+function playChord() {
+  if (!audioCtx || !isPlaying) return;
+  const now = audioCtx.currentTime;
+  const notes = CHORDS[chordStep % CHORDS.length];
+  chordStep++;
+  notes.forEach((freq, i) => {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = i === 0 ? 'sine' : 'triangle';
+    osc.frequency.setValueAtTime(freq, now + i * 0.14);
+    gain.gain.setValueAtTime(0.0001, now + i * 0.14);
+    gain.gain.exponentialRampToValueAtTime(i === 0 ? 0.04 : 0.022, now + i * 0.14 + 0.12);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.14 + 3.2);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now + i * 0.14);
+    osc.stop(now + i * 0.14 + 3.3);
+  });
+}
+
+$('musicBtn').addEventListener('click', () => {
+  if (!isPlaying) {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    isPlaying = true;
+    $('musicBtn').classList.add('playing');
+    playChord();
+    musicTimer = setInterval(playChord, 3400);
+    showToast('已开启氛围轻音乐');
+  } else {
+    isPlaying = false;
+    $('musicBtn').classList.remove('playing');
+    clearInterval(musicTimer);
+    showToast('已暂停背景音乐');
+  }
+});
+
+/* ---------- 2K (1080x1920) POSTER GENERATOR ---------- */
+function loadImage(src) {
+  return new Promise((resolve) => {
+    if (!src) return resolve(null);
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
+function drawCircleAvatar(ctx, img, cx, cy, r, fallbackChar) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.closePath();
+  ctx.clip();
+  if (img) {
+    ctx.drawImage(img, cx - r, cy - r, r * 2, r * 2);
+  } else {
+    ctx.fillStyle = '#ff4d6d';
+    ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+    ctx.fillStyle = '#fff';
+    ctx.font = `900 ${Math.round(r)}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(fallbackChar, cx, cy);
+  }
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.stroke();
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+$('savePosterBtn').addEventListener('click', async () => {
+  showToast('正在渲染 2K 高清纪念海报...');
+  const canvas = $('posterCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = 1080, H = 1920;
+
+  // Deep Wrapped gradient backdrop
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#2a0826');
+  bg.addColorStop(0.45, '#120821');
+  bg.addColorStop(1, '#07070f');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Glowing aurora circles
+  const g1 = ctx.createRadialGradient(880, 260, 40, 880, 260, 560);
+  g1.addColorStop(0, 'rgba(255, 64, 118, 0.52)');
+  g1.addColorStop(1, 'rgba(255, 64, 118, 0)');
+  ctx.fillStyle = g1; ctx.fillRect(0, 0, W, H);
+
+  const g2 = ctx.createRadialGradient(180, 1480, 40, 180, 1480, 540);
+  g2.addColorStop(0, 'rgba(139, 92, 246, 0.48)');
+  g2.addColorStop(1, 'rgba(139, 92, 246, 0)');
+  ctx.fillStyle = g2; ctx.fillRect(0, 0, W, H);
+
+  // Header eyebrow
+  ctx.fillStyle = 'rgba(255,255,255,0.68)';
+  ctx.font = '700 28px "PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('OUR LOVE WRAPPED · 2023—2026', 84, 130);
+
+  // Avatars
+  const [imgMe, imgHer] = await Promise.all([loadImage(DATA.avatar_me), loadImage(DATA.avatar_her)]);
+  drawCircleAvatar(ctx, imgMe, 148, 250, 62, DATA.me_name[0]);
+  drawCircleAvatar(ctx, imgHer, 244, 250, 62, DATA.her_name[0]);
+
+  ctx.fillStyle = '#fff';
+  ctx.font = '900 42px "PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillText(`${DATA.me_name} × ${DATA.her_name}`, 338, 242);
+  ctx.fillStyle = 'rgba(255,255,255,0.68)';
+  ctx.font = '600 26px "PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillText(`${DATA.first_date} — ${DATA.last_date}`, 338, 286);
+
+  // Persona headline
+  ctx.fillStyle = '#fda4af';
+  ctx.font = '800 30px sans-serif';
+  ctx.fillText(DATA.persona.en, 84, 410);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '900 78px "PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillText(DATA.persona.title, 84, 505);
+
+  // Main giant stat card
+  roundRect(ctx, 84, 570, 912, 340, 42);
+  ctx.fillStyle = 'rgba(255,255,255,0.09)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  const bigStats = [
+    ['相识天数', `${fmt(DATA.journey_days)} 天`, '#fde047'],
+    ['消息总数', `${fmt(DATA.total_msgs)} 条`, '#ff8fa3'],
+    ['最长连击', `${DATA.streak.days} 天`, '#34d399'],
+  ];
+  bigStats.forEach(([k, v, col], idx) => {
+    const x = 132 + idx * 290;
+    ctx.fillStyle = 'rgba(255,255,255,0.68)';
+    ctx.font = '600 28px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillText(k, x, 650);
+    ctx.fillStyle = col;
+    ctx.font = '900 54px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillText(v, x, 730);
+  });
+  ctx.fillStyle = 'rgba(255,255,255,0.82)';
+  ctx.font = '600 28px "PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillText(`共写下 ${fmt(DATA.total_chars)} 字 ≈ ${DATA.little_prince_books} 本《小王子》 · 1分钟内秒回率 ${DATA.reply.all.fast_ratio}%`, 132, 842);
+
+  // Highlight boxes
+  const highlights = [
+    ['回复默契', `中位 ${DATA.reply.all_median_str} 回应，${DATA.me_name} ${DATA.reply.me_median_str} · ${DATA.her_name} ${DATA.reply.her_median_str}`],
+    ['最爱聊的时刻', `每天 ${String(DATA.peak_hour).padStart(2,'0')}:00 最活跃 · 凌晨陪伴 ${fmt(DATA.late_night.total)} 条`],
+    ['最爆炸的一天', `${DATA.peak_days[0].date.replace(/-/g,'.')} 单日狂聊 ${fmt(DATA.peak_days[0].total)} 条消息`],
+    ['2026 年度切面', `今年共互发 ${fmt(DATA.y2026.total)} 条 · 年度热词「${DATA.y2026.top_words[0]?.word || '陪伴'}」`],
+  ];
+  highlights.forEach(([title, body], idx) => {
+    const y = 960 + idx * 145;
+    roundRect(ctx, 84, y, 912, 120, 28);
+    ctx.fillStyle = 'rgba(255,255,255,0.06)';
+    ctx.fill();
+    ctx.fillStyle = '#f9a8d4';
+    ctx.font = '800 26px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillText(title, 124, y + 48);
+    ctx.fillStyle = '#fff';
+    ctx.font = '700 32px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillText(body, 124, y + 94);
+  });
+
+  // Top keywords row
+  ctx.fillStyle = 'rgba(255,255,255,0.65)';
+  ctx.font = '700 26px "PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillText('我们的高频暗号', 84, 1595);
+  let cx = 84;
+  (DATA.words.all || []).slice(0, 6).forEach((w, idx) => {
+    const txt = `#${w.word}`;
+    ctx.font = '800 30px "PingFang SC","Microsoft YaHei",sans-serif';
+    const tw = ctx.measureText(txt).width + 44;
+    if (cx + tw > 996) return;
+    roundRect(ctx, cx, 1625, tw, 62, 31);
+    ctx.fillStyle = idx < 2 ? '#bef264' : 'rgba(255,255,255,0.14)';
+    ctx.fill();
+    ctx.fillStyle = idx < 2 ? '#090b0a' : '#fff';
+    ctx.fillText(txt, cx + 22, 1666);
+    cx += tw + 16;
+  });
+
+  // Footer
+  ctx.fillStyle = 'rgba(255,255,255,0.45)';
+  ctx.font = '600 24px "PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillText('100% 本地隐私生成 · 愿往后每一个年度都有你', 84, 1825);
+
+  const dataUrl = canvas.toDataURL('image/png');
+  $('posterImg').src = dataUrl;
+  $('posterDlLink').href = dataUrl;
+  $('posterDlLink').download = `${DATA.me_name}_${DATA.her_name}_年度纪念海报.png`;
+  $('posterModal').classList.add('open');
+  showToast('海报已生成，手机长按图片即可保存！');
+});
+</script>
+</body>
+</html>
